@@ -204,7 +204,7 @@ struct SettingsView: View {
                 Image(systemName: "text.viewfinder").font(.system(size: 30)).foregroundStyle(glyphBlue)
                 VStack(alignment: .leading, spacing: 3) { Text("OpenGlyph").font(.title2.weight(.semibold)); Text("Text from your screen. On your Mac.").font(.caption).foregroundStyle(.secondary) }
                 Spacer()
-                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.1").font(.caption).foregroundStyle(.secondary)
+                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.3").font(.caption).foregroundStyle(.secondary)
             }.padding(24)
             Form {
                 Section("Capture") {

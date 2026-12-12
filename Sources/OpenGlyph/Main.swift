@@ -46,7 +46,7 @@ struct OpenGlyphMain {
             return
         }
         if arguments.contains("--diagnostics") {
-            let values: [String: Any] = ["version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.1", "screenCapturePermission": CaptureCoordinator.hasPermission, "languages": OCRService.supportedLanguages(mode: .accurate), "bundlePath": Bundle.main.bundlePath]
+            let values: [String: Any] = ["version": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.3", "screenCapturePermission": CaptureCoordinator.hasPermission, "languages": OCRService.supportedLanguages(mode: .accurate), "bundlePath": Bundle.main.bundlePath]
             if let data = try? JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys]) { print(String(decoding: data, as: UTF8.self)) }
             return
         }

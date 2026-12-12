@@ -14,9 +14,9 @@ for argument in "$@"; do
     esac
 done
 
-app_version="${APP_VERSION:-0.1.1}"
+app_version="${APP_VERSION:-0.1.3}"
 app_version="${app_version#v}"
-build_number="${APP_BUILD_NUMBER:-1}"
+build_number="${APP_BUILD_NUMBER:-3}"
 if [[ ! "$app_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [[ ! "$build_number" =~ ^[0-9]+$ ]]; then
     printf 'APP_VERSION must be x.y.z, and APP_BUILD_NUMBER must be numeric.\n' >&2
     exit 2

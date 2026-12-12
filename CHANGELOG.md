@@ -1,6 +1,6 @@
 # Changes
 
-## Unreleased
+## 0.1.3
 
 - After repeated Accurate-engine compute failures followed by successful Fast recognition, use Fast for that language configuration for one minute, then probe Accurate again. Backup results remain labeled, and selected languages are preserved.
 - Release imported-image decoders, barcode handlers, and failed OCR requests before starting the next recognition stage.
