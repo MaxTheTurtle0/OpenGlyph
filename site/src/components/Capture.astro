@@ -1,0 +1,206 @@
+<dialog aria-label="Capture text" aria-describedby="hint">
+  <div class="hint">
+    <span id="hint">Drag over text to copy</span>
+    <button type="button" class="cancel" autofocus>Cancel</button>
+  </div>
+  <div class="selection" hidden></div>
+</dialog>
+<div class="toast" hidden>
+  <button type="button" aria-label="Dismiss">×</button>
+  <div role="status">
+    <strong></strong>
+    <p></p>
+  </div>
+</div>
+
+<script>
+  const overlay = document.querySelector("dialog")!;
+  const selection = overlay.querySelector<HTMLElement>(".selection")!;
+  const toast = document.querySelector<HTMLElement>(".toast")!;
+  let timer = 0;
+
+  // The Clipboard API is unavailable on plain HTTP previews.
+  function copyFromSelection(text: string) {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.style.cssText = "position:fixed;inset:0;opacity:0";
+    const focused = document.activeElement;
+    document.body.append(field);
+    try {
+      field.select();
+      return document.execCommand("copy");
+    } finally {
+      field.remove();
+      if (focused instanceof HTMLElement) focused.focus({ preventScroll: true });
+    }
+  }
+
+  async function copy(text: string) {
+    let message = "No text selected. Try again.";
+    let copied = false;
+    if (text) {
+      try {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } else {
+          copied = copyFromSelection(text);
+        }
+      } catch {
+        copied = false;
+      }
+      message = copied ? "Copied to clipboard" : "Clipboard unavailable. Select the text below to copy it.";
+    }
+    toast.querySelector("strong")!.textContent = message;
+    toast.querySelector("p")!.textContent = copied && text.length > 200 ? text.slice(0, 200) + "…" : text;
+    toast.hidden = false;
+    clearTimeout(timer);
+    if (copied || !text) timer = window.setTimeout(() => (toast.hidden = true), 4000);
+  }
+
+  type Point = { x: number; y: number };
+  let start: Point | null = null;
+
+  const rectOf = (a: Point, b: Point) => ({
+    left: Math.min(a.x, b.x), top: Math.min(a.y, b.y),
+    right: Math.max(a.x, b.x), bottom: Math.max(a.y, b.y),
+  });
+
+  function textIn(r: ReturnType<typeof rectOf>) {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    type Word = { x: number; y: number; height: number; text: string };
+    const words: Word[] = [];
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const t = n.textContent ?? "";
+      if (!t.trim()) continue;
+      const el = n.parentElement;
+      if (!el || el.closest("dialog, .toast, script, style")) continue;
+      // walk word by word so partial lines are captured, like a crop
+      const re = /\S+/g;
+      for (let m = re.exec(t); m; m = re.exec(t)) {
+        range.setStart(n, m.index);
+        range.setEnd(n, m.index + m[0].length);
+        const b = range.getBoundingClientRect();
+        const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+        if (b.width && cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) {
+          words.push({ x: b.left, y: cy, height: b.height, text: m[0] });
+        }
+      }
+    }
+    // Mixed typefaces on one line can have different bounding boxes.
+    const sameLine = (a: Word, b: Word) =>
+      Math.abs(a.y - b.y) < Math.min(a.height, b.height) * 0.45;
+    words.sort((a, b) => sameLine(a, b) ? a.x - b.x : a.y - b.y);
+    let out = "";
+    for (const [i, word] of words.entries()) {
+      if (i) out += sameLine(words[i - 1], word) ? " " : "\n";
+      out += word.text;
+    }
+    return out;
+  }
+
+  function openCapture() {
+    toast.hidden = true;
+    selection.hidden = true;
+    start = null;
+    overlay.showModal();
+  }
+  overlay.querySelector("button")!.addEventListener("click", () => overlay.close());
+  overlay.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || !e.isPrimary || e.target !== overlay) return;
+    start = { x: e.clientX, y: e.clientY };
+    overlay.setPointerCapture(e.pointerId);
+  });
+  overlay.addEventListener("pointermove", (e) => {
+    if (!start || !e.isPrimary) return;
+    const r = rectOf(start, { x: e.clientX, y: e.clientY });
+    selection.hidden = false;
+    Object.assign(selection.style, {
+      left: r.left + "px", top: r.top + "px",
+      width: r.right - r.left + "px", height: r.bottom - r.top + "px",
+    });
+  });
+  overlay.addEventListener("pointerup", (e) => {
+    if (!start || !e.isPrimary || e.button !== 0) return;
+    const r = rectOf(start, { x: e.clientX, y: e.clientY });
+    overlay.close();
+    if (r.right - r.left >= 4 && r.bottom - r.top >= 4) copy(textIn(r));
+  });
+  overlay.addEventListener("pointercancel", () => overlay.close());
+  overlay.addEventListener("contextmenu", (e) => { e.preventDefault(); overlay.close(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") toast.hidden = true;
+    if (e.shiftKey && (e.metaKey || e.ctrlKey) && (e.code === "Digit2" || e.key === "2" || e.key === "@")) {
+      e.preventDefault();
+      if (!e.repeat) overlay.open ? overlay.close() : openCapture();
+    }
+  });
+  document.querySelectorAll("[data-capture]").forEach((button) => button.addEventListener("click", openCapture));
+  document.querySelectorAll<HTMLElement>("[data-copy]").forEach((button) =>
+    button.addEventListener("click", () => copy(button.innerText.trim()))
+  );
+  toast.querySelector("button")!.addEventListener("click", () => (toast.hidden = true));
+</script>
+
+<style>
+  :global(html:has(dialog[open])) { overflow: hidden; }
+  dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    color: var(--ink);
+    background: #10172533;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+  }
+  dialog::backdrop, dialog:has(.selection:not([hidden])) { background: transparent; }
+  .selection {
+    position: absolute;
+    pointer-events: none;
+    outline: 2px solid #335efa;
+    background: #416cff1a;
+    box-shadow: 0 0 0 200vmax #10172559;
+  }
+  .hint, .toast {
+    position: fixed;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 36px #00134426;
+    border-radius: 14px;
+    font-size: .92rem;
+    cursor: default;
+  }
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 16px;
+    padding: .6em 1em;
+    white-space: nowrap;
+    z-index: 1;
+  }
+  button { border: none; background: none; color: var(--blue); padding: .2em; }
+  .toast {
+    z-index: 2;
+    width: min(360px, 92%);
+    bottom: 1rem;
+    right: 4%;
+    padding: 1rem 2.8rem 1rem 1.2rem;
+    max-height: 45vh;
+    overflow: auto;
+  }
+  @media (max-width: 660px) {
+    .toast { top: max(1rem, env(safe-area-inset-top)); bottom: auto; }
+  }
+  .toast p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .toast button { position: absolute; top: .25rem; right: .6rem; font-size: 1.4rem; }
+</style>

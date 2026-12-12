@@ -2,7 +2,7 @@
 
 Static [Astro](https://astro.build) site for <https://openglyph.ma2.dev>, deployed as a Cloudflare Worker with static assets. It lives in `site/` and does not touch the app code.
 
-All product copy comes from the repository's `README.md`, `docs/BUILDING.md` and `CHANGELOG.md`. The icon (`public/icon.png`, 256 px) is downscaled from `Resources/OpenGlyph-icon.png`; `public/menu.png` is `docs/images/menu.png`. Fonts are self-hosted via Fontsource, so the page makes no third-party requests.
+Product details come from the repository’s `README.md`, `docs/BUILDING.md` and `CHANGELOG.md`. The site uses the blue text viewfinder from the menu bar. The macOS application bundle keeps its own icon. Fonts and artwork are served locally.
 
 ## Run locally
 
@@ -32,7 +32,13 @@ curl -I https://openglyph.ma2.dev # expect HTTP 200
 
 - `src/pages/index.astro` – the landing page
 - `src/pages/404.astro` – not-found page (served via `not_found_handling`)
-- `src/styles/global.css` – design tokens, light/dark themes, layout and animations
+- `src/styles/global.css` – shared layout and light and dark themes
+- `src/components/Ticket.astro` – interactive sample ticket on a simulated Mac desktop
+- `src/components/Capture.astro` – selection overlay, keyboard shortcut and clipboard feedback
+- `public/viewfinder.svg` – site mark and favicon, also exported as a 512 px PNG for share previews and touch icons
+- `public/menu.png` – copy of `docs/images/menu.png`
+- `public/alps.webp` – generated illustration for the desktop wallpaper
 
-The page includes a small in-page capture demo: press ⌘⇧2 (Ctrl+Shift+2 elsewhere) or click "Try it on this page", then drag over any text to copy it. It copies the page's own DOM text; it does not run OCR.
-- `public/` – icon and screenshot
+## Check the capture demo
+
+Click a ticket field to copy its value. To capture a region, press ⌘⇧2 (Ctrl+Shift+2 elsewhere) or click “Try it here”, then drag across text. Escape, right-click, and Cancel dismiss the overlay. The demo reads text already on the page. It needs no screen access and performs no OCR.
