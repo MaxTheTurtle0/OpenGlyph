@@ -1,0 +1,159 @@
+---
+import "@fontsource-variable/schibsted-grotesk/wght.css";
+import "@fontsource-variable/newsreader/wght-italic.css";
+import "@fontsource-variable/martian-mono/standard.css";
+import "../styles/global.css";
+import Apple from "../components/Apple.astro";
+import Ticket from "../components/Ticket.astro";
+import Capture from "../components/Capture.astro";
+
+const repo = "https://github.com/MaxTheTurtle0/OpenGlyph";
+const release = `${repo}/releases/latest`;
+const description = "Copy text from images, videos, and PDFs with a single shortcut. OpenGlyph is a free, open-source menu bar app for macOS. Recognition runs entirely on your Mac.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenGlyph · Copy text from anywhere on your Mac</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fcfcfb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131416" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/viewfinder.svg" />
+    <link rel="apple-touch-icon" href="/icon.png?v=2" />
+    <link rel="canonical" href="https://openglyph.ma2.dev/" />
+    <meta property="og:title" content="OpenGlyph · Copy text from anywhere on your Mac" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="https://openglyph.ma2.dev/icon.png?v=2" />
+    <meta property="og:url" content="https://openglyph.ma2.dev/" />
+  </head>
+  <body>
+    <header class="wrap bar">
+      <a class="brand" href="/">
+        <img src="/viewfinder.svg" alt="" width="31" height="31" />OpenGlyph
+      </a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+        <a href={repo} class="github">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a11.8 11.8 0 0 0-3.73 23c.6.1.81-.26.81-.57v-2.2c-3.3.71-4-1.4-4-1.4-.54-1.37-1.32-1.73-1.32-1.73-1.07-.73.08-.72.08-.72 1.18.09 1.81 1.22 1.81 1.22 1.06 1.8 2.77 1.28 3.45.98.1-.76.41-1.28.75-1.57-2.63-.3-5.4-1.32-5.4-5.86 0-1.3.47-2.35 1.23-3.18-.12-.3-.53-1.5.12-3.14 0 0 .99-.32 3.26 1.21a11.3 11.3 0 0 1 5.94 0c2.26-1.53 3.25-1.21 3.25-1.21.65 1.64.24 2.84.12 3.14a4.6 4.6 0 0 1 1.23 3.18c0 4.55-2.78 5.55-5.42 5.85.43.37.81 1.09.81 2.2v3.23c0 .32.22.68.82.57A11.8 11.8 0 0 0 12 .5Z"/>
+          </svg>
+          GitHub
+          <svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true">
+            <path d="M3 13 13 3M4 3H13V12"/>
+          </svg>
+        </a>
+      </nav>
+    </header>
+
+    <main class="wrap">
+      <section class="intro">
+        <h1>Copy text from <em>anywhere.</em></h1>
+        <p>Grab text from images, videos, and PDFs with one shortcut.<br />
+          Free, open&nbsp;source, and entirely offline on your Mac.</p>
+        <div class="actions">
+          <a class="button primary" href={release}><Apple />Download for macOS</a>
+          <button class="button secondary" type="button" data-capture aria-keyshortcuts="Meta+Shift+2 Control+Shift+2" aria-haspopup="dialog">
+            Try it here
+            <span class="keys" aria-hidden="true"><kbd>⌘</kbd><kbd>⇧</kbd><kbd>2</kbd></span>
+          </button>
+        </div>
+      </section>
+
+      <Ticket />
+      <p class="caption">Click a ticket field to copy it, or <button type="button" data-capture aria-haspopup="dialog">drag over text</button> anywhere on this page.</p>
+
+      <section class="features" id="features">
+        <div>
+          <h2>One shortcut.<br />No more retyping.</h2>
+          <div class="feature" id="reads">
+            <img src="/viewfinder.svg" alt="" width="25" height="25" />
+            <h3>Capture what you see</h3>
+            <p>Press <strong>⌘ ⇧ 2</strong> to freeze the screen. Drag over text, a QR code, or a barcode, then paste with <strong>⌘ V</strong>. Press Escape to cancel.</p>
+          </div>
+          <div class="feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6Q4 2 4 4V20Q4 22 6 22H18Q20 22 20 20V8ZM14 2V8H20M8 13H16M8 17H13"/></svg>
+            <h3>Read whole files</h3>
+            <p>Open an image or a multi-page PDF from Finder, or read an image straight from your clipboard. Both work without screen recording permission.</p>
+          </div>
+          <div class="feature" id="history">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4V9H8M3 9A9.5 9.5 0 1 1 3 16M12 7V12L16 14"/></svg>
+            <h3>Find a previous capture</h3>
+            <p>Search your menu bar history by text, link, or code. Click a result to copy it again, or right-click for the full text.</p>
+          </div>
+        </div>
+        <div class="menu">
+          <img src="/menu.png" width="390" height="540" loading="lazy"
+            alt="OpenGlyph menu with capture actions and searchable history" />
+        </div>
+      </section>
+
+      <section id="faq" class="questions">
+        <h2>Questions</h2>
+        <div>
+          <details id="install">
+            <summary>How do I install OpenGlyph?</summary>
+            <p>You’ll need macOS 14 or later on an Apple silicon or Intel Mac.</p>
+            <ol>
+              <li><a href={release}>Download the latest release</a>, unzip it, and move OpenGlyph to Applications.</li>
+              <li>Open the app and follow the setup instructions. Public builds aren’t notarized by Apple, so macOS may ask for approval in Privacy &amp; Security.</li>
+              <li>To capture your screen, enable OpenGlyph in <strong>System Settings → Privacy &amp; Security → Screen &amp; System Audio Recording</strong>. Quit and reopen OpenGlyph if prompted.</li>
+            </ol>
+            <p>You can also <a href={`${repo}/blob/main/docs/BUILDING.md`}>build from source</a> with the Xcode command line tools and Swift 5.9 or later.</p>
+          </details>
+          <details id="privacy">
+            <summary>What happens to my screenshots?</summary>
+            <p>Apple Vision reads the selected area on your Mac. OpenGlyph discards the image after recognition. It doesn’t need an account or a network connection.</p>
+            <p>Optional history keeps recognized text on your Mac, up to 500 captures or 32 MB. Clear it or turn it off from the menu.</p>
+          </details>
+          <details>
+            <summary>Which languages and files can it read?</summary>
+            <p>OpenGlyph uses the languages available in Apple Vision on your version of macOS. Choose a language or let the app detect it. Fast mode supports fewer languages than Accurate mode.</p>
+            <p>Import PNG, JPEG, TIFF, HEIC, and unlocked PDF files up to 100 MB, 40 million pixels, or 100 pages. Results are limited to one million characters.</p>
+          </details>
+          <details>
+            <summary>Can I change the shortcut?</summary>
+            <p>Yes. Open Settings from the menu bar to choose a different shortcut, launch at login, preserve line breaks, or open web links from QR codes automatically. Link opening is off by default.</p>
+          </details>
+          <details id="automation">
+            <summary>Can I use Raycast, Alfred, or Shortcuts?</summary>
+            <p>Use <code>openglyph://capture</code> to start a selection, or replace <code>capture</code> with <code>clipboard</code>, <code>history</code>, <code>settings</code>, or <code>onboarding</code>.</p>
+            <p>For scripts, the <a href={`${repo}#automation`}>command line</a> can read images and PDFs without adding results to history.</p>
+            <pre><code>/Applications/OpenGlyph.app/Contents/MacOS/OpenGlyph --ocr image.png --json</code></pre>
+          </details>
+          <details>
+            <summary>How does the website demo work?</summary>
+            <p>The demo copies words already on this page. It can’t read pixels or see other apps. Install OpenGlyph to recognize text anywhere on your screen.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="get">
+        <img src="/viewfinder.svg" alt="" width="55" height="55" />
+        <h2>Get OpenGlyph</h2>
+        <a class="button primary" href={release}><Apple />Download for macOS</a>
+        <p>macOS 14 or later · Apple silicon and Intel</p>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>OpenGlyph &nbsp;·&nbsp; <a href={`${repo}/blob/main/LICENSE`}>MIT License</a></span>
+      <a href="https://ma2.dev">More projects by Andrei ↗</a>
+    </footer>
+    <Capture />
+    <script>
+      function revealSection() {
+        const section = document.getElementById(location.hash.slice(1));
+        if (section instanceof HTMLDetailsElement) section.open = true;
+      }
+      document.querySelector('a[href="#install"]')!.addEventListener("click", () => {
+        document.querySelector<HTMLDetailsElement>("#install")!.open = true;
+      });
+      window.addEventListener("hashchange", revealSection);
+      revealSection();
+    </script>
+  </body>
+</html>
