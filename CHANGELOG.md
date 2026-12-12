@@ -1,5 +1,9 @@
 # Changes
 
+## 0.1.4
+
+- Replace the blue “g” app icon with the blue text viewfinder used on the website. The new icon appears in Finder, Spotlight, and app launchers.
+
 ## 0.1.3
 
 - After repeated Accurate-engine compute failures followed by successful Fast recognition, use Fast for that language configuration for one minute, then probe Accurate again. Backup results remain labeled, and selected languages are preserved.

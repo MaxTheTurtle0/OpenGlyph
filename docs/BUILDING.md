@@ -55,7 +55,7 @@ After installation, Finder's Open With menu can send PNG, JPEG, TIFF, HEIC, HEIF
 
 ## App icon
 
-The original blue reading-frame icon is drawn in `scripts/draw-icon.swift` using AppKit. It includes no third-party artwork or embedded font. Regenerate its PNG preview and ICNS file with:
+The blue text viewfinder matches `site/public/viewfinder.svg`. The app icon is drawn in `scripts/draw-icon.swift` using AppKit. It includes no third-party artwork or embedded font. Regenerate its PNG preview and ICNS file with:
 
 ```sh
 ./scripts/generate-icon.sh

@@ -2,7 +2,7 @@
 
 Static [Astro](https://astro.build) site for <https://openglyph.ma2.dev>, deployed as a Cloudflare Worker with static assets. It lives in `site/` and does not touch the app code.
 
-Product details come from the repository’s `README.md`, `docs/BUILDING.md` and `CHANGELOG.md`. The site uses the blue text viewfinder from the menu bar. The macOS application bundle keeps its own icon. Fonts and artwork are served locally.
+Product details come from the repository’s `README.md`, `docs/BUILDING.md` and `CHANGELOG.md`. The site and macOS app share the blue text viewfinder design. The app adds a light tile for Finder and Spotlight. Fonts and artwork are served locally.
 
 ## Run locally
 

@@ -19,74 +19,53 @@ func drawIcon(pixels: Int) throws -> Data {
     context.setAllowsAntialiasing(true)
     context.setShouldAntialias(true)
 
-    let tile = NSBezierPath(roundedRect: NSRect(x: 64, y: 64, width: 896, height: 896), xRadius: 198, yRadius: 198)
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.22)
-    shadow.shadowOffset = NSSize(width: 0, height: -14)
-    shadow.shadowBlurRadius = 25
+    let tile = NSBezierPath(roundedRect: NSRect(x: 80, y: 80, width: 864, height: 864), xRadius: 194, yRadius: 194)
     NSGraphicsContext.saveGraphicsState()
+    let shadow = NSShadow()
+    shadow.shadowColor = NSColor.black.withAlphaComponent(0.24)
+    shadow.shadowOffset = NSSize(width: 0, height: -14 * scale)
+    shadow.shadowBlurRadius = 24 * scale
     shadow.set()
-    NSColor(calibratedRed: 0.03, green: 0.21, blue: 0.74, alpha: 1).setFill()
+    NSColor.white.setFill()
     tile.fill()
     NSGraphicsContext.restoreGraphicsState()
 
-    NSGraphicsContext.saveGraphicsState()
-    tile.addClip()
     NSGradient(colors: [
-        NSColor(calibratedRed: 0.02, green: 0.22, blue: 0.76, alpha: 1),
-        NSColor(calibratedRed: 0.14, green: 0.48, blue: 1, alpha: 1)
-    ])!.draw(in: tile, angle: 58)
-    let gleam = NSBezierPath(ovalIn: NSRect(x: 490, y: 640, width: 690, height: 690))
-    NSColor.white.withAlphaComponent(0.075).setFill()
-    gleam.fill()
-    let inset = NSBezierPath(roundedRect: NSRect(x: 66, y: 66, width: 892, height: 892), xRadius: 196, yRadius: 196)
-    inset.lineWidth = 3
-    NSColor.white.withAlphaComponent(0.22).setStroke()
-    inset.stroke()
-    NSGraphicsContext.restoreGraphicsState()
+        NSColor(srgbRed: 0.87, green: 0.90, blue: 0.98, alpha: 1),
+        NSColor(srgbRed: 0.96, green: 0.97, blue: 1, alpha: 1),
+        .white
+    ])!.draw(in: tile, angle: 90)
+    let rim = NSBezierPath(roundedRect: NSRect(x: 84, y: 84, width: 856, height: 856), xRadius: 190, yRadius: 190)
+    rim.lineWidth = 6
+    NSColor.white.withAlphaComponent(0.8).setStroke()
+    rim.stroke()
 
-    // Four reading-frame corners, kept bold enough to survive menu and Finder sizes.
-    let corners: [[NSPoint]] = [
-        [NSPoint(x: 344, y: 775), NSPoint(x: 248, y: 775), NSPoint(x: 248, y: 679)],
-        [NSPoint(x: 680, y: 775), NSPoint(x: 776, y: 775), NSPoint(x: 776, y: 679)],
-        [NSPoint(x: 248, y: 345), NSPoint(x: 248, y: 249), NSPoint(x: 344, y: 249)],
-        [NSPoint(x: 776, y: 345), NSPoint(x: 776, y: 249), NSPoint(x: 680, y: 249)]
-    ]
-    NSColor.white.withAlphaComponent(0.97).setStroke()
-    for points in corners {
-        let path = NSBezierPath()
-        path.lineWidth = 38
-        path.lineCapStyle = .round
-        path.lineJoinStyle = .round
-        path.move(to: points[0])
-        path.line(to: points[1])
-        path.line(to: points[2])
-        path.stroke()
+    // Match the 44-unit, top-left-origin viewBox of site/public/viewfinder.svg.
+    // Give the smallest Finder and Spotlight sizes a little extra stroke weight.
+    let unit: CGFloat = pixels <= 32 ? 16 : 14
+    context.translateBy(x: 512, y: 512)
+    context.scaleBy(x: unit, y: -unit)
+    context.translateBy(x: -22, y: -22)
+    context.setStrokeColor(NSColor(srgbRed: 41/255, green: 79/255, blue: 224/255, alpha: 1).cgColor)
+    context.setLineCap(.round)
+    context.setLineWidth(pixels <= 32 ? 4.5 : 4)
+    for x: CGFloat in [3, 41] {
+        for y: CGFloat in [3, 41] {
+            let dx: CGFloat = x < 22 ? 1 : -1
+            let dy: CGFloat = y < 22 ? 1 : -1
+            context.move(to: CGPoint(x: x, y: y + 10 * dy))
+            context.addLine(to: CGPoint(x: x, y: y + 6 * dy))
+            context.addQuadCurve(to: CGPoint(x: x + 6 * dx, y: y), control: CGPoint(x: x, y: y))
+            context.addLine(to: CGPoint(x: x + 10 * dx, y: y))
+        }
     }
-
-    // A constructed lowercase g: ring, right stem, and hooked descender.
-    // No font, SF Symbol, or third-party artwork is embedded in the icon.
-    let ring = NSBezierPath(ovalIn: NSRect(x: 378, y: 426, width: 234, height: 234))
-    ring.lineWidth = 56
-    NSColor.white.setStroke()
-    ring.stroke()
-    let stem = NSBezierPath()
-    stem.lineWidth = 56
-    stem.lineCapStyle = .round
-    stem.lineJoinStyle = .round
-    stem.move(to: NSPoint(x: 612, y: 632))
-    stem.line(to: NSPoint(x: 612, y: 380))
-    stem.curve(to: NSPoint(x: 410, y: 326), controlPoint1: NSPoint(x: 612, y: 277), controlPoint2: NSPoint(x: 481, y: 277))
-    stem.stroke()
-
-    // A scanning stroke crosses the letter without obscuring it.
-    let scan = NSBezierPath()
-    scan.move(to: NSPoint(x: 324, y: 498))
-    scan.line(to: NSPoint(x: 700, y: 498))
-    scan.lineWidth = 18
-    scan.lineCapStyle = .round
-    NSColor(calibratedRed: 0.42, green: 0.96, blue: 1, alpha: 1).setStroke()
-    scan.stroke()
+    context.strokePath()
+    context.setLineWidth(pixels <= 32 ? 4 : 3.3)
+    for y: CGFloat in [14, 22, 30] {
+        context.move(to: CGPoint(x: 12.5, y: y))
+        context.addLine(to: CGPoint(x: y == 30 ? 25 : 31.5, y: y))
+    }
+    context.strokePath()
     NSGraphicsContext.restoreGraphicsState()
     guard let png = bitmap.representation(using: .png, properties: [:]) else {
         throw NSError(domain: "OpenGlyph.Icon", code: 2)
